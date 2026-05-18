@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>毛孩萌友圈 🐾 寵物分享交流平台</title>
+    <!-- 引入 Google 字體與 FontAwesome 圖示 -->
+    <link href="https://googleapis.com" rel="stylesheet">
+    <link rel="stylesheet" href="https://cloudflare.com">
+    
+    <style>
+        :root {
+            --primary-color: #ff9f43;
+            --primary-hover: #ffb167;
+            --bg-color: #fff9f4;
+            --card-color: #ffffff;
+            --text-color: #5d4037;
+            --accent-color: #ff6b6b;
+            --gray-color: #b2bec3;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Noto Sans TC', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            padding-bottom: 60px;
+        }
+
+        /* 導覽列 */
+        nav {
+            background-color: var(--card-color);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 4px 15px rgba(255, 159, 67, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 3px dashed var(--primary-color);
+        }
+
+        .logo {
+            font-family: 'Fredoka One', sans-serif;
+            font-size: 24px;
+            color: var(--primary-color);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .nav-links button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+            margin-left: 10px;
+        }
+
+        .nav-links button:hover {
+            background-color: var(--primary-hover);
+            transform: scale(1.05);
+        }
+
+        .nav-links .btn-secondary {
+            background-color: transparent;
+            color: var(--primary-color);
+            border: 2px solid var(--primary-color);
+        }
+        .nav-links .btn-secondary:hover {
+            background-color: var(--bg-color);
+        }
+
+        /* 區塊容器 */
+        .container {
+            max-width: 600px;
+            margin: 30px auto;
+            padding: 0 15px;
+        }
+
+        .page {
+            display: none; /* 預設隱藏所有頁面 */
+            background: var(--card-color);
+            border-radius: 24px;
+            padding: 30px;
+            box-shadow: 0 8px 24px rgba(93, 64, 55, 0.05);
+            border: 2px solid #ffeaa7;
+        }
+
+        .page.active {
+            display: block; /* 只顯示當前頁面 */
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 25px;
+            color: var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        /* 表單樣式 */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group input, .form-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #f1f2f6;
+            border-radius: 12px;
+            outline: none;
+            transition: 0.2s;
+            font-size: 16px;
+        }
+
+        .form-group input:focus, .form-group textarea:focus {
+            border-color: var(--primary-color);
+            background-color: #fffdfb;
+        }
+
+        .btn-block {
+            width: 100%;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 15px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+        }
+
+        .btn-block:hover {
+            background-color: var(--primary-hover);
+        }
+
+        .switch-form-text {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+
+        .switch-form-text a {
+            color: var(--primary-color);
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        /* 個人資料卡片 */
+        .profile-card {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            background: #fff8f3;
+            padding: 20px;
+            border-radius: 16px;
+            margin-bottom: 25px;
+            border: 1px dashed var(--primary-color);
+        }
+
+        .avatar {
+            width: 70px;
+            height: 70px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid white;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+
+        .profile-info h3 {
+            color: var(--primary-color);
+        }
+
+        /* 貼文樣式 */
+        .post-card {
+            background: var(--card-color);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 25px;
+            box-shadow: 0 6px 18px rgba(0,0,0,0.03);
+            border: 1px solid #f1f2f6;
+        }
+
+        .post-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .post-header .user-id {
+            font-size: 14px;
+            color: #a4b0be;
+        }
+
+        .post-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #2d3436;
+        }
+
+        .post-content {
+            font-size: 15px;
+            line-height: 1.6;
+            margin-bottom: 15px;
+            white-space: pre-wrap;
+        }
+
+        .post-img {
+            width: 100%;
+            max-height: 350px;
+            object-fit: cover;
+            border-radius: 12px;
+            margin-bottom: 15px;
+        }
+
+        /* 互動按鈕區 */
+        .post-actions {
+            display: flex;
+            gap: 20px;
+            border-top: 1px solid #f1f2f6;
+            border-bottom: 1px solid #f1f2f6;
+            padding: 10px 5px;
+            margin-bottom: 15px;
+        }
+
+        .action-btn {
+            background: none;
+            border: none;
+            color: #747d8c;
+            cursor: pointer;
+            font-size: 15px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: 0.2s;
+        }
+
+        .action-btn:hover {
+            color: var(--primary-color);
+        }
+
+        .action-btn.liked {
+            color: var(--accent-color);
+        }
+
+        /* 留言區 */
+        .comments-section {
+            background: #fafafa;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .comment-item {
+            font-size: 14px;
+            margin-bottom: 10px;
+            padding-bottom: 10px;
+            border-bottom: 1px dashed #eee;
+            line-height: 1.4;
+        }
+
+        .comment-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .comment-user {
+            font-weight: bold;
+            color: var(--primary-color);
+            margin-right: 5px;
+        }
+
+        .comment-input-group {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+
+        .comment-input-group input {
+            flex: 1;
+            padding: 8px 12px;
+            border: 1px solid #ddd;
+            border-radius: 20px;
+            outline: none;
+            font-size: 14px;
+        }
+
+        .comment-input-group button {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 0 15px;
+            border-radius: 20px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        /* 空狀態提示 */
+        .empty-tips {
+            text-align: center;
+            color: var(--gray-color);
+            padding: 40px 0;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 頂部導覽列 -->
+    <nav>
+        <a href="#" class="logo" onclick="switchPage('lobbyPage')">🐾 毛孩萌友圈</a>
+        <div class="nav-links" id="navLinks">
+            <!-- 動態由 JS 渲染登入狀態 -->
+        </div>
+    </nav>
+
+    <div class="container">
+
+        <!-- 1. 登入頁面 -->
+        <div id="loginPage" class="page">
+            <h2><i class="fas fa-paw"></i> 歡迎回巢</h2>
+            <div class="form-group">
+                <label>帳號 ID</label>
+                <input type="text" id="loginId" placeholder="請輸入帳號 ID">
+            </div>
+            <div class="form-group">
+                <label>密碼</label>
+                <input type="password" id="loginPwd" placeholder="請輸入密碼">
+            </div>
+            <button class="btn-block" onclick="handleLogin()">登入</button>
+            <div class="switch-form-text">
+                還沒有帳號嗎？ <a href="#" onclick="switchPage('registerPage')">按此註冊</a>
+            </div>
+        </div>
+
+        <!-- 2. 註冊頁面 -->
+        <div id="registerPage" class="page">
+            <h2><i class="fas fa-user-plus"></i> 加入萌友圈</h2>
+            <div class="form-group">
+                <label>帳號 ID</label>
+                <input type="text" id="regId" placeholder="設定登入 ID">
+            </div>
+            <div class="form-group">
+                <label>暱稱 / 毛孩名</label>
+                <input type="text" id="regName" placeholder="大家怎麼稱呼你">
+            </div>
+            <div class="form-group">
+                <label>密碼</label>
+                <input type="password" id="regPwd" placeholder="設定密碼">
+            </div>
+            <div class="form-group">
+                <label>上傳大頭貼</label>
+                <input type="file" id="regAvatar" accept="image/*">
+            </div>
+            <button class="btn-block" onclick="handleRegister()">註冊新帳號</button>
+            <div class="switch-form-text">
+                已有帳號？ <a href="#" onclick="switchPage('loginPage')">返回登入</a>
+            </div>
+        </div>
+
+        <!-- 3. 大廳分享區 -->
+        <div id="lobbyPage" class="page active">
+            <h2><i class="fas fa-home"></i> 萌友最新動態</h2>
+            <div id="lobbyPostList">
+                <!-- 動態文章渲染區 -->
+            </div>
+        </div>
+
+        <!-- 4. 個人首頁 -->
+        <div id="userPage" class="page">
+            <h2><i class="fas fa-dog"></i> 我的個人主頁</h2>
+            <div class="profile-card">
+                <img src="" id="userProfileAvatar" class="avatar" alt="頭貼">
+                <div class="profile-info">
+                    <h3 id="userProfileName">毛拔麻</h3>
+                    <span id="userProfileId" class="user-id">@id</span>
+                </div>
+            </div>
+            <button class="btn-block" style="margin-bottom: 25px; background-color: #20bf6b;" onclick="switchPage('createPostPage')">
+                <i class="fas fa-plus-circle"></i> 新增貼文
+            </button>
+            <hr style="border: 1px dashed #ffeaa7; margin-bottom: 20px;">
+            <h4 style="margin-bottom: 15px; color: var(--primary-color);">我的發文紀錄</h4>
+            <div id="myPostList">
+                <!-- 個人文章渲染區 -->
+            </div>
+        </div>
+
+        <!-- 5. 全新發文頁面 -->
+        <div id="createPostPage" class="page">
+            <h2><i class="fas fa-pen-nib"></i> 分享毛孩趣事</h2>
+            <div class="profile-card" style="padding: 12px; background: none; border: none; margin-bottom: 15px;">
+                <img src="" id="createPostAvatar" class="avatar" style="width: 50px; height: 50px;">
+                <div class="profile-info">
+                    <h4 id="createPostName">載入中...</h4>
+                    <span id="createPostId" style="font-size: 12px; color: #a4b0be;">@id</span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>發布主題</label>
+                <input type="text" id="postTitle" placeholder="給這段故事一個吸睛的標題吧！">
+            </div>
+            <div class="form-group">
+                <label>發布內容</label>
+                <textarea id="postContent" rows="5" placeholder="今天毛孩做了什麼可愛的事呢..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>上傳照片 (選填)</label>
+                <input type="file" id="postImg" accept="image/*">
+            </div>
+            <div style="display: flex; gap: 15px;">
+                <button class="btn-block" style="background-color: var(--gray-color);" onclick="switchPage('userPage')">取消</button>
+                <button class="btn-block" onclick="handleCreatePost()">發布貼文 🐾</button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 核心 JavaScript 邏輯 -->
+    <script>
+        // 1. 初始化資料庫
+        if (!localStorage.getItem('users')) {
+            localStorage.setItem('users', JSON.stringify({}));
+        }
+        if (!localStorage.getItem('posts')) {
+            const defaultPosts = [
+                {
+                    id: "post_1",
+                    userId: "pipi_mom",
+                    userName: "皮皮麻麻",
+                    userAvatar: "https://unsplash.com",
+                    title: "今天學會握手了！",
+                    content: "教了三天終於學會了，給了好多肉乾才肯配合，真是個貪吃鬼母哈哈 😂",
+                    img: "https://unsplash.com",
+                    likes: [],
+                    comments: [{ userName: "阿土伯", content: "太聰明了吧！" }]
+                }
+            ];
+            localStorage.setItem('posts', JSON.stringify(defaultPosts));
+        }
+
+        // 當前登入的使用者狀態
+        let currentUser = JSON.parse(sessionStorage.getItem('currentUser')) || null;
+
+        // 頁面切換機制
+        function switchPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => page.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+            window.scrollTo(0, 0);
+
+            if (pageId === 'lobbyPage') {
+                renderLobbyPosts();
+            } else if (pageId === 'userPage') {
+                renderUserPage();
+            } else if (pageId === 'createPostPage') {
+                renderCreatePostPage();
+            }
+            renderNav();
+        }
+
+        // 導覽列渲染
+        function renderNav() {
+            const navLinks = document.getElementById('navLinks');
+            if (currentUser) {
+                navLinks.innerHTML = `
+                    <button class="btn-secondary" onclick="switchPage('lobbyPage')"><i class="fas fa-comments"></i> 大廳</button>
+                    <button class="btn-secondary" onclick="switchPage('userPage')"><i class="fas fa-user"></i> 主頁</button>
+                    <button onclick="handleLogout()">登出</button>
+                `;
+            } else {
+                navLinks.innerHTML = `
+                    <button class="btn-secondary" onclick="switchPage('lobbyPage')"><i class="fas fa-comments"></i> 大廳</button>
+                    <button onclick="switchPage('loginPage')">登入 / 註冊</button>
+                `;
+            }
+        }
+
+        // 2. 註冊功能 (已修正大圖卡死：改用暫存 ObjectURL)
+        function handleRegister() {
+            const id = document.getElementById('regId').value.trim();
+            const name = document.getElementById('regName').value.trim();
+            const pwd = document.getElementById('regPwd').value.trim();
+            const avatarFiles = document.getElementById('regAvatar').files;
+
+            if (!id || !name || !pwd) {
+                alert("請填寫所有必填欄位！");
+                return;
+            }
+
+            const users = JSON.parse(localStorage.getItem('users'));
+            if (users[id]) {
+                alert("此 ID 已被註冊，請換一個唷！");
+                return;
+            }
+
+            let avatarUrl = "https://unsplash.com"; // 預設貓咪頭貼
+            if (avatarFiles && avatarFiles.length > 0) {
+                avatarUrl = URL.createObjectURL(avatarFiles[0]);
+            }
+
+            users[id] = { id, name, pwd, avatar: avatarUrl };
+            localStorage.setItem('users', JSON.stringify(users));
+
+            alert("註冊成功！快去登入和大家分享毛孩吧 🐾");
+            document.getElementById('regId').value = '';
+            document.getElementById('regName').value = '';
+            document.getElementById('regPwd').value = '';
+            document.getElementById('regAvatar').value = '';
+            switchPage('loginPage');
+        }
+
+        // 3. 登入功能
+        function handleLogin() {
+            const id = document.getElementById('loginId').value.trim();
+            const pwd = document.getElementById('loginPwd').value.trim();
+
+            const users = JSON.parse(localStorage.getItem('users'));
+            const user = users[id];
+
+            if (user && user.pwd === pwd) {
+                currentUser = user;
+                sessionStorage.setItem('currentUser', JSON.stringify(currentUser));
+                alert(`歡迎回來，${user.name}！`);
+                document.getElementById('loginId').value = '';
+                document.getElementById('loginPwd').value = '';
+                switchPage('userPage');
+            } else {
+                alert("帳號或密碼錯誤，再檢查看看唷！");
+            }
+        }
+
+        // 4. 登出功能
+        function handleLogout() {
+            currentUser = null;
+            sessionStorage.removeItem('currentUser');
+            alert("已成功登出！");
+            switchPage('lobbyPage');
+        }
+
+        // 5. 個人首頁渲染
+        function renderUserPage() {
+            if (!currentUser) return;
+            document.getElementById('userProfileAvatar').src = currentUser.avatar;
+            document.getElementById('userProfileName').innerText = currentUser.name;
+            document.getElementById('userProfileId').innerText = `@${currentUser.id}`;
+
+            const posts = JSON.parse(localStorage.getItem('posts')) || [];
+            const myPosts = posts.filter(p => p.userId === currentUser.id);
+            const container = document.getElementById('myPostList');
+
+            if (myPosts.length === 0) {
+                container.innerHTML = `<div class="empty-tips">還沒有發布過貼文，點擊上方按鈕新增第一篇吧！</div>`;
+                return;
+            }
+
+            container.innerHTML = myPosts.map(post => generatePostHtml(post, false)).join('');
+        }
+
+        // 6. 前往全新發文頁面處理
+        function renderCreatePostPage() {
+            if (!currentUser) return;
+            document.getElementById('createPostAvatar').src = currentUser.avatar;
+            document.getElementById('createPostName').innerText = currentUser.name;
+            document.getElementById('createPostId').innerText = `@${currentUser.id}`;
+        }
+
+        // 7. 執行發文動作 (已完全修正大圖片造成 LocalStorage 超載卡死的問題)
+        function handleCreatePost() {
+            const title = document.getElementById('postTitle').value.trim();
+            const content = document.getElementById('postContent').value.trim();
+            const imgInputElement = document.getElementById('postImg');
+            const imgFiles = imgInputElement.files;
+
+            if (!title || !content) {
+                alert("主題和內容都填寫才能發文唷！");
+                return;
+            }
+
+            let imgUrl = "";
+            if (imgFiles && imgFiles.length > 0) {
+                imgUrl = URL.createObjectURL(imgFiles[0]);
+            }
+
+            const posts = JSON.parse(localStorage.getItem('posts')) || [];
+            const newPost = {
+                id: "post_" + Date.now(),
+                userId: currentUser.id,
+                userName: currentUser.name,
+                userAvatar: currentUser.avatar,
+                title: title,
+                content: content,
+                img: imgUrl,
+                likes: [],
+                comments: []
+            };
+
+            posts.unshift(newPost);
+            localStorage.setItem('posts', JSON.stringify(posts));
+
+            // 清除欄位
+            document.getElementById('postTitle').value = '';
+            document.getElementById('postContent').value = '';
+            imgInputElement.value = '';
+
+            alert("發布成功！已同步至分享大廳！");
+            switchPage('userPage');
+        }
+
+        // 8. 大廳分享區渲染
+        function renderLobbyPosts() {
+            const posts = JSON.parse(localStorage.getItem('posts')) || [];
+            const container = document.getElementById('lobbyPostList');
+
+            if (posts.length === 0) {
+                container.innerHTML = `<div class="empty-tips">目前大廳空空如也...</div>`;
+                return;
+            }
+
+            container.innerHTML = posts.map(post => generatePostHtml(post, true)).join('');
+        }
+
+        // HTML 貼文卡片模板生成器
+        function generatePostHtml(post, isLobby) {
+            const isLiked = currentUser ? post.likes.includes(currentUser.id) : false;
+            const likeClass = isLiked ? 'action-btn liked' : 'action-btn';
+            
+            const commentsHtml = post.comments.map(c => `
+                <div class="comment-item">
+                    <span class="comment-user">${escapeHtml(c.userName)}:</span>${escapeHtml(c.content)}
+                </div>
+            `).join('');
+
+            const imageHtml = post.img ? `<img src="${post.img}" class="post-img" alt="貼文圖片">` : '';
+            const inputAction = currentUser 
+                ? "" 
+                : `readonly placeholder="未登入無法留言，點擊在此登入..." onclick="triggerLoginPrompt()"`;
+
+            return `
+                <div class="post-card">
+                    <div class="post-header">
+                        <img src="${post.userAvatar}" class="avatar" style="width:45px; height:45px;">
+                        <div>
+                            <div style="font-weight:bold;">${escapeHtml(post.userName)}</div>
+                            <div class="user-id">@${escapeHtml(post.userId)}</div>
+                        </div>
+                    </div>
+                    <div class="post-title">${escapeHtml(post.title)}</div>
+                    <div class="post-content">${escapeHtml(post.content)}</div>
+                    ${imageHtml}
+                    
+                    <div class="post-actions">
+                        <button class="${likeClass}" onclick="handleLike('${post.id}', ${isLobby})">
+                            <i class="${isLiked ? 'fas' : 'far'} fa-heart"></i> 按讚 (${post.likes.length})
+                        </button>
+                        <button class="action-btn" onclick="focusCommentInput('${post.id}')">
+                            <i class="far fa-comment"></i> 評論 (${post.comments.length})
+                        </button>
+                    </div>
+
+                    <div class="comments-section">
+                        <div id="comment-list-${post.id}">
+                            ${commentsHtml || '<div style="color:#ccc; font-size:12px;">暫無留言，快來搶沙發！</div>'}
+                        </div>
+                        <div class="comment-input-group">
+                            <input type="text" id="comment-input-${post.id}" ${inputAction} placeholder="留個言吧...">
+                            <button onclick="handleAddComment('${post.id}', ${isLobby})">送出</button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // 9. 按讚功能
+        function handleLike(postId, isLobby) {
+            if (!currentUser) {
+                triggerLoginPrompt();
+                return;
+            }
+
+            const posts = JSON.parse(localStorage.getItem('posts'));
+            const post = posts.find(p => p.id === postId);
+            
+            if (post) {
+                const index = post.likes.indexOf(currentUser.id);
+                if (index > -1) {
+                    post.likes.splice(index, 1);
+                } else {
+                    post.likes.push(currentUser.id);
+                }
+                localStorage.setItem('posts', JSON.stringify(posts));
+                isLobby ? renderLobbyPosts() : renderUserPage();
+            }
+        }
+
+        // 10. 送出留言功能
+        function handleAddComment(postId, isLobby) {
+            if (!currentUser) {
+                triggerLoginPrompt();
+                return;
+            }
+
+            const inputElement = document.getElementById(`comment-input-${postId}`);
+            const content = inputElement.value.trim();
+
+            if (!content) return;
+
+            const posts = JSON.parse(localStorage.getItem('posts'));
+            const post = posts.find(p => p.id === postId);
+
+            if (post) {
+                post.comments.push({
+                    userName: currentUser.name,
+                    content: content
+                });
+                localStorage.setItem('posts', JSON.stringify(posts));
+                inputElement.value = '';
+                isLobby ? renderLobbyPosts() : renderUserPage();
+            }
+        }
+
+        // 11. 未登入攔截提示機制
+        function triggerLoginPrompt() {
+            const goLogin = confirm("🐱 是否有平台帳號？\n需要登入才能進行讚好與評論功能唷！點擊「確定」前往登入／註冊頁面。");
+            if (goLogin) {
+                switchPage('loginPage');
+            }
+        }
+
+        function focusCommentInput(postId) {
+            if (!currentUser) {
+                triggerLoginPrompt();
+            } else {
+                document.getElementById(`comment-input-${postId}`).focus();
+            }
+        }
+
+        // 防止 XSS 注入
+        function escapeHtml(text) {
+            return text
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // 網頁開啟初始化
+        renderNav();
+        renderLobbyPosts();
+    </script>
+</body>
+</html>
